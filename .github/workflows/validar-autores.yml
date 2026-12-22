@@ -55,10 +55,18 @@ jobs:
           for commit in $COMMITS; do
             email=$(git log -1 --format='%ae' "$commit")
             author=$(git log -1 --format='%an' "$commit")
-            if is_allowed "$email"; then
-              echo "[OK] ${commit:0:7} - $author <$email>"
+            committer=$(git log -1 --format='%ce' "$commit")
+            committer_lc="${committer,,}"
+            author_ok=0
+            committer_ok=0
+            is_allowed "$email" && author_ok=1
+            if is_allowed "$committer" || [[ "$committer_lc" == "noreply@github.com" ]]; then
+              committer_ok=1
+            fi
+            if [[ "$author_ok" -eq 1 && "$committer_ok" -eq 1 ]]; then
+              echo "[OK] ${commit:0:7} - $author <$email> (committer: $committer)"
             else
-              echo "[REJEITADO] ${commit:0:7} - $author <$email>"
+              echo "[REJEITADO] ${commit:0:7} - autor: $author <$email> | committer: <$committer>"
               failures=$((failures + 1))
             fi
           done

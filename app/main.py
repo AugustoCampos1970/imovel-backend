@@ -2,12 +2,15 @@
 
 import os
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
+from app.config import UPLOAD_DIR
 from app.database import SessionLocal
-from app.routers import auth, favorites, properties
+from app.routers import auth, favorites, properties, uploads
 from app.seed import seed_if_empty
 
 API_VERSION = "1.2.0"
@@ -50,9 +53,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+Path(UPLOAD_DIR).mkdir(parents=True, exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
+
 app.include_router(properties.router)
 app.include_router(favorites.router)
 app.include_router(auth.router)
+app.include_router(uploads.router)
 
 
 @app.get("/")

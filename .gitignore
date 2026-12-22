@@ -18,6 +18,9 @@ pip-delete-this-directory.txt
 *.db
 *.sqlite3
 
+# Uploads de imagens dos anúncios
+uploads/
+
 # Logs e artefatos
 *.log
 logs/

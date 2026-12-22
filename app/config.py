@@ -3,6 +3,7 @@
 import os
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+UPLOAD_DIR = os.path.join(BASE_DIR, "uploads")
 
 def _normalize_database_url(url: str) -> str:
     """Garante driver psycopg2 ao receber URLs postgres:// ou postgresql://."""
